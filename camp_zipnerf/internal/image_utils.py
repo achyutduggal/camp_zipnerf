@@ -22,10 +22,9 @@ import dm_pix
 import jax
 import jax.numpy as jnp
 import matplotlib
+matplotlib.use('Agg')  # Must be set before importing pyplot
 import matplotlib.pyplot as plt
 import numpy as np
-
-matplotlib.use('Agg')
 
 _Array = Union[np.ndarray, jnp.ndarray]
 
@@ -98,9 +97,10 @@ def render_histogram(x, **kwargs):
   fig = plt.figure()
   fig.gca().hist(x, **kwargs)
   fig.canvas.draw()
-  hw = fig.canvas.get_width_height()[::-1]
-  buf = fig.canvas.tostring_rgb()
-  array = np.frombuffer(buf, dtype=np.uint8).reshape(hw + (3,))
+  # Use buffer_rgba() which is more reliable than deprecated tostring_rgb()
+  buf = np.asarray(fig.canvas.buffer_rgba())
+  # Convert RGBA to RGB
+  array = buf[:, :, :3].copy()
   plt.close(fig)
   return array
 
